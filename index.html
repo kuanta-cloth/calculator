@@ -120,8 +120,6 @@ td.num,th.num {text-align:right}
   margin-top:6px;
 }
 .note {font-size:12px}
-.hidden {display:none}
-.error {color:#b42318}
 @media(max-width:520px) {
   body {padding:12px 8px}
   .card {padding:15px}
@@ -152,7 +150,7 @@ td.num,th.num {text-align:right}
         <label for="qty">加工件數</label>
         <input id="qty" type="number" min="1" step="1" value="10">
       </div>
-      <div class="field" id="fabricField">
+      <div class="field">
         <label for="fabric">布料代號</label>
         <select id="fabric">
           <option value="0">一般布料（0%）</option>
@@ -164,29 +162,12 @@ td.num,th.num {text-align:right}
           <option value="20">A3383（20%）</option>
         </select>
       </div>
-      <div class="field hidden" id="sizeField">
-        <label for="size">絲巾尺寸</label>
-        <select id="size">
-          <option value="10">50 × 50 cm</option>
-          <option value="15">50 × 100 cm</option>
-          <option value="20">100 × 100 cm</option>
-        </select>
-      </div>
     </div>
   </section>
 
-  <section class="card" id="garmentSettings">
-    <h2>一般成衣計價規則</h2>
-    <div class="grid">
-      <div class="field">
-        <label for="lineFee">首件換線費（元）</label>
-        <input id="lineFee" type="number" min="0" step="1" value="15">
-      </div>
-    </div>
-    <p class="note">
-      1 件加成 30%，每多一件降 0.75 個百分點，41 件起數量加成為 0%。
-      數量加成率與布料加成率相加。換線費只計入第一件。
-    </p>
+  <section class="card">
+    <h2>計價規則</h2>
+    <p class="note">1～5 件的原價倍數依序為 3、2.5、2、1.8、1.6。6 件整批加成 50%，每多一件降 50 ÷ 24 個百分點，30 件起數量加成為 0%。數量與布料加成率相加。</p>
   </section>
 
   <section class="card">
@@ -201,39 +182,34 @@ td.num,th.num {text-align:right}
         <strong id="fabricRate">—</strong>
       </div>
       <div class="stat">
-        <small>換線費</small>
-        <strong id="feeDisplay">—</strong>
+        <small>合計加成</small>
+        <strong id="combinedRate">—</strong>
       </div>
     </div>
   </section>
 
-  <section class="card" id="itemsSection">
+  <section class="card">
     <div class="row">
       <h2>加工項目明細</h2>
       <button id="selectAll">全選</button>
     </div>
-    <p class="note">取消勾選不需要的加工項目。</p>
+    <p class="note">取消勾選不需要的加工項目。各項加成後單價顯示至整元，整批總價依未取整的金額計算。</p>
     <table>
       <thead>
         <tr>
           <th>加工項目</th>
           <th class="num">原單價</th>
-          <th class="num">加成後</th>
+          <th class="num">加成後約</th>
         </tr>
       </thead>
       <tbody id="itemsBody"></tbody>
     </table>
   </section>
 
-  <section class="card hidden" id="specialSection">
-    <h2>特殊加工計價</h2>
-    <div id="specialInfo"></div>
-  </section>
-
   <section class="card">
     <h2>報價結果</h2>
     <div class="row">
-      <span>每件原加工費／級距單價</span>
+      <span>每件原加工費</span>
       <b id="baseTotal">—</b>
     </div>
     <hr>
@@ -254,82 +230,26 @@ td.num,th.num {text-align:right}
 <script>
 const garments = {
   "一般圓T（短）": [
-    ["併肩－拉領",3],
-    ["上袖合身",2.5],
-    ["下擺－袖口",2.5],
-    ["後包領",2],
-    ["車標",0.5],
-    ["修線",1.5],
-    ["燙折",3],
-    ["包",1]
+    ["併肩-拉領", 4], ["上袖-合身", 3], ["後包領+標", 4],
+    ["三本", 4], ["修線", 1], ["燙", 2], ["折包", 1]
   ],
-  "一般圓T（長）": [
-    ["併肩－拉領",3],
-    ["上袖合身",3],
-    ["下擺－袖口",2.5],
-    ["後包領",2],
-    ["車標",0.5],
-    ["修線",1.5],
-    ["燙折",3.5],
-    ["折包",1]
-  ],
-  "一般POLO衫（短）": [
-    ["開門襟",10],
-    ["併肩－合身",2.5],
-    ["車領片加壓線",4],
-    ["翻領片",1],
-    ["領片合身（單）",6],
-    ["雙槽領（有領臺）",10],
-    ["袖口－下擺",2.5],
-    ["下擺開叉",2.5],
-    ["羅紋束口",1.5],
-    ["鎖眼－釘扣",1],
-    ["修線",1.5],
-    ["燙折（本布領）",4],
-    ["燙折（羅紋領）",3],
-    ["包",1]
-  ],
-  "一般POLO衫（長）": [
-    ["開門襟",10],
-    ["併肩－合身",3],
-    ["車領片加壓線",4],
-    ["翻領片",1],
-    ["領片合身（單）",6],
-    ["雙槽領（有領臺）",10],
-    ["袖口－下擺",2.5],
-    ["下擺開叉",2.5],
-    ["羅紋束口",1.5],
-    ["鎖眼－釘扣",1],
-    ["修線",1.5],
-    ["燙折（本布領）",4],
-    ["燙折（羅紋領）",3],
-    ["包",1]
+  "一般POLO衫（羅紋領）": [
+    ["開門襟", 12], ["併肩", 1], ["壓線", 1], ["上領+後包領+標", 8],
+    ["上袖+合身", 3], ["袖口+下擺", 4], ["下擺開衩", 3],
+    ["修線", 1], ["鎖眼+釘釦", 6], ["燙", 3], ["折包", 1]
   ]
 };
-
-// 特殊加工沿用原始碼的示範級距。
-const specialPrices = {
-  "抱枕（充棉）":[20,15,10],
-  "掛布":[25,20,15],
-  "門簾、桌布":[50,40,30]
-};
-
-const categories = [
-  ...Object.keys(garments),
-  ...Object.keys(specialPrices),
-  "絲巾捲邊"
-];
 
 const $ = id => document.getElementById(id);
 const number = id => Number($(id).value);
 const money = amount => Number.isFinite(amount)
-  ? amount.toLocaleString("zh-TW", {maximumFractionDigits:2})
+  ? amount.toLocaleString("zh-TW", {maximumFractionDigits:0})
   : "—";
 
 const selection = {};
 let latestQuote = "";
 
-categories.forEach(name => {
+Object.keys(garments).forEach(name => {
   const option = document.createElement("option");
   option.value = name;
   option.textContent = name;
@@ -340,8 +260,6 @@ function renderItems() {
   const category = $("category").value;
   const body = $("itemsBody");
   body.innerHTML = "";
-
-  if (!garments[category]) return;
 
   garments[category].forEach(([name, price], index) => {
     const key = category + "|" + index;
@@ -378,7 +296,7 @@ function renderItems() {
 
 function clearQuote(message) {
   const resultIds = [
-    "quantityRate", "fabricRate", "feeDisplay",
+    "quantityRate", "fabricRate", "combinedRate",
     "baseTotal", "unitTotal", "grandTotal"
   ];
 
@@ -388,106 +306,70 @@ function clearQuote(message) {
   $("itemsBody").querySelectorAll('[id^="itemResult"]').forEach(cell => {
     cell.textContent = "—";
   });
-  $("specialInfo").textContent = "";
   $("warning").textContent = message;
   latestQuote = "";
+}
+
+// 以 2,400 為共同分母，保留 6～29 件加成的精確比例。
+const rateScale = 2400;
+const smallOrderMarkup = [4800, 3600, 2400, 1920, 1440];
+
+function quantityMarkup(qty) {
+  return qty <= 5 ? smallOrderMarkup[qty - 1] : Math.max(0, 30 - qty) * 50;
+}
+
+function percent(markup) {
+  return (markup / 24).toLocaleString("zh-TW", {maximumFractionDigits: 4}) + "%";
 }
 
 function calculate() {
   const category = $("category").value;
   const qty = number("qty");
-  const fabricRate = number("fabric");
-  const isGarment = Boolean(garments[category]);
-  const isScarf = category === "絲巾捲邊";
-
-  $("garmentSettings").classList.toggle("hidden", !isGarment);
-  $("itemsSection").classList.toggle("hidden", !isGarment);
-  $("specialSection").classList.toggle("hidden", isGarment);
-  $("fabricField").classList.toggle("hidden", isScarf);
-  $("sizeField").classList.toggle("hidden", !isScarf);
-
   if (!Number.isSafeInteger(qty) || qty < 1) {
     clearQuote("請輸入大於 0 的整數件數。");
     return;
   }
 
+  const qtyMarkup = quantityMarkup(qty);
+  const fabricMarkup = number("fabric") * 24;
+  const combinedMarkup = qtyMarkup + fabricMarkup;
+  const factor = (rateScale + combinedMarkup) / rateScale;
   let base = 0;
-  let qtyRate = 0;
-  let fee = 0;
-  let total;
   const details = [];
 
-  if (isGarment) {
-    fee = $("lineFee").valueAsNumber;
-    if (!Number.isSafeInteger(fee) || fee < 0) {
-      clearQuote("請輸入 0 元或以上的整元換線費。");
-      return;
+  garments[category].forEach(([name, price], index) => {
+    const enabled = selection[category + "|" + index] !== false;
+    if (enabled) {
+      base += price;
+      details.push(name + "：" + money(price) + " 元");
     }
+    $("itemResult" + index).textContent = enabled ? money(price * factor) : "—";
+  });
 
-    const quantityBasisPoints = Math.max(0, 41 - qty) * 75;
-    const combinedBasisPoints = quantityBasisPoints + fabricRate * 100;
-    const factor = 1 + combinedBasisPoints / 10000;
-    qtyRate = quantityBasisPoints / 100;
-
-    garments[category].forEach(([name, price], index) => {
-      const enabled = selection[category + "|" + index] !== false;
-      if (enabled) {
-        base += price;
-        details.push(name + "：" + money(price) + " 元");
-      }
-      $("itemResult" + index).textContent = enabled ? money(price * factor) : "—";
-    });
-
-    const batchBase = base * qty;
-    const batchMarkup = Math.round(batchBase * combinedBasisPoints / 10000);
-    total = Math.round(batchBase + batchMarkup) + fee;
-  } else if (isScarf) {
-    base = number("size");
-    fee = qty < 50 ? 3 : 0;
-    total = (base + fee) * qty;
-    $("specialInfo").textContent =
-      "尺寸基本單價：" + money(base) + " 元。未滿 50 條時，每條加 3 元。";
-  } else {
-    const tier = qty <= 10 ? 0 : qty <= 20 ? 1 : 2;
-    const tierLabels = ["1～10 件", "11～20 件", "21 件以上"];
-    base = specialPrices[category][tier];
-    total = Math.round(base * qty * (100 + fabricRate) / 100);
-    $("specialInfo").textContent =
-      "目前適用級距：" + tierLabels[tier] + "。基本單價：" + money(base) + " 元。";
-  }
-
+  const total = Math.round(base * qty * (rateScale + combinedMarkup) / rateScale);
   const average = Math.round(total / qty);
 
-  $("quantityRate").textContent = isGarment ? qtyRate + "%" : "級距計價";
-  $("fabricRate").textContent = isScarf ? "不適用" : "+" + fabricRate + "%";
-  $("feeDisplay").textContent = isGarment || isScarf ? money(fee) + " 元" : "已含";
+  $("quantityRate").textContent = percent(qtyMarkup);
+  $("fabricRate").textContent = percent(fabricMarkup);
+  $("combinedRate").textContent = percent(combinedMarkup);
   $("baseTotal").textContent = money(base) + " 元";
   $("unitTotal").textContent = money(average) + " 元";
   $("grandTotal").textContent = money(total) + " 元";
   $("warning").textContent = "";
 
-  const fabricName = $("fabric").selectedOptions[0].text;
-  const sizeName = $("size").selectedOptions[0].text;
-  const quoteLines = [
+  latestQuote = [
     "成衣加工報價",
     "加工類型：" + category,
     "件數：" + qty,
-    isScarf ? "尺寸：" + sizeName : "布料：" + fabricName,
-    "每件原加工費／級距單價：" + money(base) + " 元"
-  ];
-
-  if (isGarment) {
-    quoteLines.push("數量加成：" + qtyRate + "%");
-    quoteLines.push(...details);
-    quoteLines.push("首件換線費：" + money(fee) + " 元");
-  }
-
-  quoteLines.push(
+    "布料：" + $("fabric").selectedOptions[0].text,
+    "每件原加工費：" + money(base) + " 元",
+    "數量加成：" + percent(qtyMarkup),
+    "布料加成：" + percent(fabricMarkup),
+    "合計加成：" + percent(combinedMarkup),
+    ...details,
     "每件平均可領（約）：" + money(average) + " 元",
     "訂單總價：" + money(total) + " 元"
-  );
-
-  latestQuote = quoteLines.join("\n");
+  ].join("\n");
 }
 
 $("category").addEventListener("change", () => {
@@ -495,15 +377,13 @@ $("category").addEventListener("change", () => {
   calculate();
 });
 
-["qty", "fabric", "size", "lineFee"].forEach(id => {
+["qty", "fabric"].forEach(id => {
   $(id).addEventListener("input", calculate);
   $(id).addEventListener("change", calculate);
 });
 
 $("selectAll").addEventListener("click", () => {
   const category = $("category").value;
-  if (!garments[category]) return;
-
   garments[category].forEach((item, index) => {
     selection[category + "|" + index] = true;
   });
