@@ -193,7 +193,7 @@ td.num,th.num {text-align:right}
       <h2>加工項目明細</h2>
       <button id="selectAll">全選</button>
     </div>
-    <p class="note">取消勾選不需要的加工項目。各項加成後單價顯示至整元，整批總價依未取整的金額計算。</p>
+    <p class="note">取消勾選不需要的加工項目。單價顯示至小數點後兩位。整批總價用完整精度計算，再四捨五入至元。</p>
     <table>
       <thead>
         <tr>
@@ -246,6 +246,11 @@ const money = amount => Number.isFinite(amount)
   ? amount.toLocaleString("zh-TW", {maximumFractionDigits:0})
   : "—";
 
+const unitMoney = amount => amount.toLocaleString("zh-TW", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
 const selection = {};
 let latestQuote = "";
 
@@ -283,7 +288,7 @@ function renderItems() {
 
     const priceCell = document.createElement("td");
     priceCell.className = "num";
-    priceCell.textContent = money(price);
+    priceCell.textContent = unitMoney(price);
 
     const resultCell = document.createElement("td");
     resultCell.className = "num";
@@ -341,19 +346,19 @@ function calculate() {
     const enabled = selection[category + "|" + index] !== false;
     if (enabled) {
       base += price;
-      details.push(name + "：" + money(price) + " 元");
+      details.push(name + "：" + unitMoney(price) + " 元");
     }
-    $("itemResult" + index).textContent = enabled ? money(price * factor) : "—";
+    $("itemResult" + index).textContent = enabled ? unitMoney(price * factor) : "—";
   });
 
   const total = Math.round(base * qty * (rateScale + combinedMarkup) / rateScale);
-  const average = Math.round(total / qty);
+  const average = total / qty;
 
   $("quantityRate").textContent = percent(qtyMarkup);
   $("fabricRate").textContent = percent(fabricMarkup);
   $("combinedRate").textContent = percent(combinedMarkup);
-  $("baseTotal").textContent = money(base) + " 元";
-  $("unitTotal").textContent = money(average) + " 元";
+  $("baseTotal").textContent = unitMoney(base) + " 元";
+  $("unitTotal").textContent = unitMoney(average) + " 元";
   $("grandTotal").textContent = money(total) + " 元";
   $("warning").textContent = "";
 
@@ -362,12 +367,12 @@ function calculate() {
     "加工類型：" + category,
     "件數：" + qty,
     "布料：" + $("fabric").selectedOptions[0].text,
-    "每件原加工費：" + money(base) + " 元",
+    "每件原加工費：" + unitMoney(base) + " 元",
     "數量加成：" + percent(qtyMarkup),
     "布料加成：" + percent(fabricMarkup),
     "合計加成：" + percent(combinedMarkup),
     ...details,
-    "每件平均可領（約）：" + money(average) + " 元",
+    "每件平均可領（約）：" + unitMoney(average) + " 元",
     "訂單總價：" + money(total) + " 元"
   ].join("\n");
 }
